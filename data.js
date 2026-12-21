@@ -33,6 +33,30 @@ const PROMPT_DATA = {
       ]
     },
     {
+      id: "appearance_type", group: "appearance", title: "Внешний тип", hint: "Общие визуальные особенности внешности — используйте как ориентир, а не строгую классификацию", max: 1,
+      options: [
+        ["Восточноазиатская внешность", "East Asian appearance"], ["Юго-восточноазиатская внешность", "Southeast Asian appearance"],
+        ["Южноазиатская внешность", "South Asian appearance"], ["Ближневосточная внешность", "Middle Eastern appearance"],
+        ["Африканская внешность", "Black African appearance"], ["Североевропейская внешность", "Northern European appearance"],
+        ["Южноевропейская внешность", "Southern European appearance"], ["Средиземноморская внешность", "Mediterranean appearance"],
+        ["Латиноамериканская внешность", "Latino appearance"], ["Смешанное происхождение", "mixed heritage appearance"],
+        ["Славянские черты внешности", "Slavic features"], ["Полинезийская внешность", "Polynesian appearance"],
+        ["Коренные народы Америки", "Indigenous American appearance"]
+      ]
+    },
+    {
+      id: "distinctive_details", group: "appearance", title: "Отличительные детали", hint: "Шрамы, татуировки, пирсинг и другие узнаваемые особенности", max: 3,
+      options: [
+        ["Небольшой шрам на лице", "small facial scar"], ["Шрам над бровью", "scar above the eyebrow"], ["Шрам на подбородке", "chin scar"],
+        ["Родимое пятно", "birthmark"], ["Выраженная родинка", "distinctive mole"], ["Веснушки на носу", "freckles across the nose"],
+        ["Татуировка на предплечье", "forearm tattoo"], ["Татуировка на плече", "shoulder tattoo"], ["Татуировки на руках", "arm tattoos"],
+        ["Татуировка на шее", "neck tattoo"], ["Татуировка на ключице", "collarbone tattoo"], ["Татуировка на спине", "back tattoo"],
+        ["Несколько небольших татуировок", "multiple small tattoos"], ["Пирсинг носа", "nose piercing"], ["Пирсинг брови", "eyebrow piercing"],
+        ["Проколотые уши", "pierced ears"], ["Растянутая мочка уха", "stretched earlobes"], ["Щель в брови", "eyebrow slit"],
+        ["Ямочка на подбородке", "cleft chin"], ["Неровная линия зубов", "slightly uneven teeth"]
+      ]
+    },
+    {
       id: "skin", group: "appearance", title: "Кожа", hint: "Тон, текстура и особенности кожи", max: 2,
       options: [
         ["Очень светлая кожа", "very fair skin"], ["Светлая кожа", "fair skin"], ["Светлая кожа с тёплым подтоном", "light warm skin tone"],
