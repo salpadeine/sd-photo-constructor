@@ -459,9 +459,7 @@
           const options = category.options.slice();
           const picked = [];
           const maxCount = Math.min(category.max, options.length);
-          let amount = 1;
-          if (amountMode === "all" && maxCount > 1 && Math.random() > 0.62) amount = 2;
-          amount = Math.min(amount, maxCount);
+          const amount = Math.min(1, maxCount);
           while (picked.length < amount && options.length) {
             const index = Math.floor(Math.random() * options.length);
             picked.push(options.splice(index, 1)[0][1]);
@@ -469,6 +467,11 @@
           state[id] = picked;
           updateCategoryUI(id);
         });
+        const selectedSubject = (state.subject || [])[0] || "";
+        if (ids.includes("subject") && selectedSubject.toLowerCase().includes("woman")) {
+          state.facial_hair = ["clean-shaven face"];
+          updateCategoryUI("facial_hair");
+        }
         updatePrompts();
       }
 
