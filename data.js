@@ -91,7 +91,7 @@ const PROMPT_DATA = {
       ]
     },
     {
-      id: "eyes", group: "appearance", title: "Глаза", hint: "Цвет, форма и выразительность глаз", max: 2,
+      id: "eyes", group: "appearance", title: "Глаза", hint: "Цвет, форма и выразительность глаз", max: 1,
       options: [
         ["Карие глаза", "brown eyes"], ["Тёмно-карие глаза", "dark brown eyes"], ["Голубые глаза", "blue eyes"],
         ["Светло-голубые глаза", "light blue eyes"], ["Зелёные глаза", "green eyes"], ["Серо-голубые глаза", "gray-blue eyes"],
@@ -114,7 +114,7 @@ const PROMPT_DATA = {
       ]
     },
     {
-      id: "hair_style", group: "appearance", title: "Причёска", hint: "Длина, укладка и структура волос", max: 2,
+      id: "hair_style", group: "appearance", title: "Причёска", hint: "Длина, укладка и структура волос", max: 1,
       options: [
         ["Очень короткая стрижка", "very short haircut"], ["Стрижка buzz cut", "buzz cut"], ["Андеркат", "undercut hairstyle"],
         ["Короткие прямые волосы", "short straight hair"], ["Короткие волнистые волосы", "short wavy hair"],
@@ -146,7 +146,7 @@ const PROMPT_DATA = {
       ]
     },
     {
-      id: "expression", group: "appearance", title: "Эмоция и выражение лица", hint: "Настроение и мимика персонажа", max: 2,
+      id: "expression", group: "appearance", title: "Эмоция и выражение лица", hint: "Настроение и мимика персонажа", max: 1,
       options: [
         ["Нейтральное выражение", "neutral expression"], ["Лёгкая улыбка", "gentle smile"], ["Широкая улыбка", "big smile"],
         ["Открытый смех", "laughing"], ["Серьёзное выражение", "serious expression"], ["Задумчивый вид", "thoughtful expression"],
@@ -332,7 +332,7 @@ const PROMPT_DATA = {
       ]
     },
     {
-      id: "style", group: "style", title: "Визуальный стиль", hint: "Выберите основной тип изображения", max: 2,
+      id: "style", group: "style", title: "Визуальный стиль", hint: "Выберите основной тип изображения", max: 1,
       options: [
         ["Фотореализм", "photorealistic"], ["Сырая фотография без ретуши", "raw unretouched photograph"], ["Профессиональная портретная фотография", "professional portrait photography"],
         ["Редакционная fashion-фотография", "editorial fashion photography"], ["Уличная фотография", "street photography"], ["Документальная фотография", "documentary photography"],
