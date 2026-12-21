@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11131a">
+  <meta name="description" content="Конструктор промптов Stable Diffusion: внешность, позы, камера, фон, освещение и стиль.">
+  <title>SD Photo Constructor — конструктор промптов</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11131a;
+      --surface: #191c26;
+      --surface-2: #202431;
+      --surface-3: #272d3d;
+      --border: #303748;
+      --text: #edf0f7;
+      --muted: #9aa4b7;
+      --accent: #9b83ff;
+      --accent-strong: #8062f3;
+      --accent-soft: rgba(155, 131, 255, .13);
+      --green: #6bd6a4;
+      --danger: #ff8c9a;
+      --shadow: 0 18px 48px rgba(0,0,0,.2);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 12% -10%, rgba(119, 89, 226, .13), transparent 34rem),
+        radial-gradient(ellipse at 100% 12%, rgba(75, 120, 176, .08), transparent 30rem),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(1420px, calc(100% - 40px)); margin: 0 auto; padding: 38px 0 52px; }
+    .topline { display: flex; align-items: center; gap: 10px; color: var(--accent); font-size: .73rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .topline::before { content: ""; width: 23px; height: 2px; border-radius: 2px; background: var(--accent); }
+    h1 { margin: 9px 0 7px; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.08; letter-spacing: -.045em; font-weight: 760; }
+    .subtitle { max-width: 760px; margin: 0; color: var(--muted); font-size: 1rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 25px 0 22px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 42px; padding: 9px 15px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface-2); color: var(--text); font-weight: 650; transition: .16s ease;
+    }
+    .btn:hover { border-color: #6758a5; background: var(--surface-3); transform: translateY(-1px); }
+    .btn.primary { border-color: transparent; background: linear-gradient(135deg, #9076f8, #7054dc); color: white; }
+    .btn.primary:hover { background: linear-gradient(135deg, #a18bff, #8065ee); }
+    .btn.subtle { background: transparent; }
+    .btn.small { min-height: 34px; padding: 6px 10px; font-size: .82rem; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 430px); gap: 20px; align-items: start; }
+    .editor { min-width: 0; }
+    .section-group { margin: 0 0 13px; overflow: visible; border: 1px solid var(--border); border-radius: 15px; background: rgba(25,28,38,.88); }
+    .section-group > summary {
+      display: flex; align-items: center; gap: 11px; padding: 15px 18px; list-style: none;
+      cursor: pointer; font-size: 1rem; font-weight: 750; user-select: none;
+    }
+    .section-group > summary::-webkit-details-marker { display: none; }
+    .section-group > summary::after { content: "⌄"; margin-left: auto; color: var(--muted); font-size: 1.1rem; transition: transform .18s; }
+    .section-group:not([open]) > summary::after { transform: rotate(-90deg); }
+    .group-index { display: inline-grid; place-items: center; width: 27px; height: 27px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: .76rem; font-weight: 800; }
+    .group-content { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; padding: 0 13px 14px; }
+    .category { position: relative; min-width: 0; padding: 13px; border: 1px solid rgba(67,77,98,.68); border-radius: 12px; background: rgba(31,36,49,.78); }
+    .category-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .category-title { font-weight: 720; font-size: .92rem; }
+    .category-hint { min-height: 36px; margin: 0 0 10px; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+    .dropdown { position: relative; }
+    .dropdown-trigger {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px;
+      background: #151923; color: var(--text); text-align: left; font-size: .83rem;
+    }
+    .dropdown-trigger:hover, .dropdown-trigger[aria-expanded="true"] { border-color: var(--accent); }
+    .dropdown-trigger .trigger-count { flex: 0 0 auto; color: var(--accent); font-size: .75rem; font-weight: 700; }
+    .dropdown-panel {
+      position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; display: none;
+      padding: 9px; border: 1px solid #49516a; border-radius: 11px; background: #202533;
+      box-shadow: var(--shadow);
+    }
+    .dropdown-panel.open { display: block; }
+    .search {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      outline: none; background: #151923; color: var(--text); font-size: .82rem;
+    }
+    .search:focus, .text-field:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+    .option-list { max-height: 255px; overflow: auto; margin-top: 7px; overscroll-behavior: contain; }
+    .option { display: flex; align-items: flex-start; gap: 9px; padding: 7px 6px; border-radius: 7px; color: #dce1ed; font-size: .82rem; line-height: 1.35; cursor: pointer; }
+    .option:hover { background: rgba(155,131,255,.1); }
+    .option input { flex: 0 0 auto; width: 15px; height: 15px; margin: 1px 0 0; accent-color: var(--accent); }
+    .option input:disabled { opacity: .35; }
+    .option:has(input:disabled) { opacity: .42; cursor: not-allowed; }
+    .empty-options { padding: 12px 7px; color: var(--muted); font-size: .8rem; }
+    .selected-tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; margin-top: 9px; }
+    .selected-tags:empty { display: none; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 7px 4px 9px;
+      border: 1px solid rgba(155,131,255,.32); border-radius: 7px; background: var(--accent-soft);
+      color: #dcd4ff; font-size: .75rem; line-height: 1.35;
+    }
+    .tag span { overflow-wrap: anywhere; }
+    .tag button { flex: 0 0 auto; padding: 0 1px; border: 0; background: transparent; color: #c4b8ff; font-size: 1rem; line-height: 1; }
+    .tag button:hover { color: white; }
+    .preview { position: sticky; top: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: rgba(25,28,38,.96); box-shadow: var(--shadow); }
+    .preview-head { padding: 17px 18px 14px; border-bottom: 1px solid var(--border); }
+    .preview-head h2 { margin: 0; font-size: 1.05rem; }
+    .preview-head p { margin: 3px 0 0; color: var(--muted); font-size: .8rem; }
+    .preview-body { padding: 16px 18px 18px; }
+    .prompt-block { margin-bottom: 15px; }
+    .prompt-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; font-size: .84rem; font-weight: 750; }
+    .prompt-label small { color: var(--muted); font-size: .72rem; font-weight: 500; }
+    textarea {
+      display: block; width: 100%; resize: vertical; padding: 12px; border: 1px solid var(--border);
+      border-radius: 10px; outline: none; background: #121620; color: #e8eaf3; font: .82rem/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    #positiveOutput { min-height: 190px; }
+    #negativeOutput { min-height: 122px; }
+    .text-field {
+      width: 100%; padding: 10px 11px; border: 1px solid var(--border); border-radius: 9px;
+      outline: none; background: #121620; color: var(--text); font-size: .83rem;
+    }
+    .copy-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+    .copy-actions .btn { min-height: 37px; padding: 7px 9px; font-size: .78rem; }
+    .copy-actions .wide { grid-column: 1 / -1; }
+    .negative-tools { display: flex; justify-content: flex-end; margin-top: 6px; }
+    .status { min-height: 20px; margin-top: 9px; color: var(--green); font-size: .78rem; }
+    .stats { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 13px 0 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: .75rem; }
+    .tip { margin-top: 15px; padding: 11px 12px; border: 1px solid rgba(155,131,255,.22); border-radius: 10px; background: rgba(155,131,255,.07); color: #c6c0dc; font-size: .76rem; }
+    .footer { margin-top: 28px; color: #7f899d; text-align: center; font-size: .76rem; }
+    .footer a { color: #b7aaff; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    .hidden { display: none !important; }
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: minmax(0,1fr) 355px; gap: 14px; }
+      .group-content { grid-template-columns: 1fr; }
+      .category-hint { min-height: 0; }
+    }
+    @media (max-width: 760px) {
+      .app { width: min(100% - 24px, 640px); padding-top: 25px; }
+      .layout { grid-template-columns: 1fr; }
+      .preview { position: static; grid-row: 1; }
+      .group-content { grid-template-columns: 1fr; padding-inline: 10px; }
+      .toolbar .btn { flex: 1 1 calc(50% - 8px); }
+      .category { padding: 12px; }
+      #positiveOutput { min-height: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topline">Stable Diffusion · prompt toolkit</div>
+    <h1>SD Photo Constructor</h1>
+    <p class="subtitle">Собирайте промпты для генерации людей и портретов: внешность, одежда, поза, камера, фон, свет и художественный стиль. Все теги формируются на английском — так их удобнее использовать в большинстве SD-моделей.</p>
+
+    <div class="toolbar" aria-label="Быстрые действия">
+      <button class="btn primary" id="randomPersonBtn" type="button">✦ Случайный персонаж</button>
+      <button class="btn" id="randomAllBtn" type="button">⤨ Случайное фото целиком</button>
+      <button class="btn subtle" id="defaultsBtn" type="button">Вернуть настройки</button>
+      <button class="btn subtle" id="clearBtn" type="button">Очистить всё</button>
+    </div>
+
+    <div class="layout">
+      <section class="editor" aria-label="Параметры изображения">
+        <div id="categorySections"></div>
+      </section>
+
+      <aside class="preview" aria-label="Готовый промпт">
+        <div class="preview-head">
+          <h2>Готовый промпт</h2>
+          <p>Меняйте параметры — текст обновляется автоматически.</p>
+        </div>
+        <div class="preview-body">
+          <div class="prompt-block">
+            <label class="prompt-label" for="positiveOutput">Positive prompt <small id="positiveCount">0 тегов</small></label>
+            <textarea id="positiveOutput" readonly spellcheck="false" placeholder="Выберите параметры слева — здесь появится промпт."></textarea>
+          </div>
+
+          <div class="prompt-block">
+            <label class="prompt-label" for="extraTags">Свои дополнительные теги</label>
+            <input id="extraTags" class="text-field" type="text" placeholder="Например: freckles, natural candid moment">
+          </div>
+
+          <div class="prompt-block">
+            <label class="prompt-label" for="negativeOutput">Negative prompt <small>можно редактировать</small></label>
+            <textarea id="negativeOutput" spellcheck="false"></textarea>
+            <div class="negative-tools">
+              <button class="btn small subtle" type="button" id="negativeResetBtn">Вернуть стандартный negative</button>
+            </div>
+          </div>
+
+          <div class="copy-actions">
+            <button class="btn primary" type="button" id="copyPositiveBtn">Копировать positive</button>
+            <button class="btn" type="button" id="copyNegativeBtn">Копировать negative</button>
+            <button class="btn wide" type="button" id="copyBothBtn">Копировать оба промпта</button>
+          </div>
+          <div class="status" id="copyStatus" role="status" aria-live="polite"></div>
+          <div class="stats">
+            <span id="selectedCount">Выбрано параметров: 0</span>
+            <span>SD · English tags</span>
+          </div>
+          <div class="tip">Подсказка: в каждой категории можно выбрать несколько тегов. Ищите варианты через поиск внутри выпадающего списка. Чтобы убрать тег, нажмите × на его плашке.</div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      SD Photo Constructor · Локальный конструктор промптов ·
+      <a href="https://github.com/salpadeine/sd-photo-constructor" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      if (typeof PROMPT_DATA === "undefined" || !Array.isArray(PROMPT_DATA.categories)) {
+        document.body.innerHTML = '<p style="padding:24px;color:#ff8c9a">Не удалось загрузить каталог data.js. Проверьте, что файл лежит рядом с index.html.</p>';
+        return;
+      }
+
+      const GROUPS = [
+        { id: "identity", title: "01 · Персонаж", number: "01" },
+        { id: "appearance", title: "02 · Внешность", number: "02" },
+        { id: "pose", title: "03 · Поза и жесты", number: "03" },
+        { id: "wardrobe", title: "04 · Одежда и аксессуары", number: "04" },
+        { id: "camera", title: "05 · Камера и композиция", number: "05" },
+        { id: "scene", title: "06 · Фон и освещение", number: "06" },
+        { id: "style", title: "07 · Стиль и качество", number: "07" }
+      ];
+
+      const state = {};
+      const categoryById = {};
+      PROMPT_DATA.categories.forEach(function (category) {
+        categoryById[category.id] = category;
+        state[category.id] = (PROMPT_DATA.defaults[category.id] || []).slice();
+      });
+
+      const sections = document.getElementById("categorySections");
+      const positiveOutput = document.getElementById("positiveOutput");
+      const negativeOutput = document.getElementById("negativeOutput");
+      const extraTags = document.getElementById("extraTags");
+      const positiveCount = document.getElementById("positiveCount");
+      const selectedCount = document.getElementById("selectedCount");
+      const copyStatus = document.getElementById("copyStatus");
+
+      negativeOutput.value = PROMPT_DATA.negative;
+      renderCategories();
+      updatePrompts();
+
+      function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function renderCategories() {
+        sections.replaceChildren();
+        GROUPS.forEach(function (group, groupIndex) {
+          const categories = PROMPT_DATA.categories.filter(function (category) {
+            return category.group === group.id;
+          });
+          if (!categories.length) return;
+
+          const details = element("details", "section-group");
+          details.open = true;
+          const summary = element("summary");
+          summary.appendChild(element("span", "group-index", group.number));
+          summary.appendChild(element("span", "", group.title.replace(/^\d+\s*·\s*/, "")));
+          details.appendChild(summary);
+
+          const content = element("div", "group-content");
+          categories.forEach(function (category) {
+            content.appendChild(renderCategory(category));
+          });
+          details.appendChild(content);
+          sections.appendChild(details);
+        });
+      }
+
+      function renderCategory(category) {
+        const card = element("article", "category");
+        card.dataset.categoryId = category.id;
+
+        const head = element("div", "category-head");
+        head.appendChild(element("div", "category-title", category.title));
+        card.appendChild(head);
+        card.appendChild(element("p", "category-hint", category.hint || ""));
+
+        const dropdown = element("div", "dropdown");
+        const trigger = element("button", "dropdown-trigger");
+        trigger.type = "button";
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.appendChild(element("span", "trigger-label", "Добавить параметры"));
+        trigger.appendChild(element("span", "trigger-count", "0 / " + category.max));
+        dropdown.appendChild(trigger);
+
+        const panel = element("div", "dropdown-panel");
+        const search = element("input", "search");
+        search.type = "search";
+        search.placeholder = "Поиск по вариантам…";
+        search.setAttribute("aria-label", "Поиск: " + category.title);
+        panel.appendChild(search);
+
+        const optionList = element("div", "option-list");
+        category.options.forEach(function (option, index) {
+          const label = element("label", "option");
+          const checkbox = element("input");
+          checkbox.type = "checkbox";
+          checkbox.className = "option-checkbox";
+          checkbox.value = option[1];
+          checkbox.dataset.categoryId = category.id;
+          checkbox.id = "opt-" + category.id + "-" + index;
+          label.appendChild(checkbox);
+          label.appendChild(element("span", "", option[0]));
+          label.dataset.searchText = (option[0] + " " + option[1]).toLowerCase();
+          optionList.appendChild(label);
+        });
+        panel.appendChild(optionList);
+        dropdown.appendChild(panel);
+        card.appendChild(dropdown);
+        card.appendChild(element("div", "selected-tags"));
+        updateCategoryUI(category.id, card);
+        return card;
+      }
+
+      function updateCategoryUI(categoryId, cardOverride) {
+        const category = categoryById[categoryId];
+        const card = cardOverride || document.querySelector('[data-category-id="' + categoryId + '"]');
+        if (!category || !card) return;
+
+        const selected = state[categoryId];
+        const trigger = card.querySelector(".dropdown-trigger");
+        trigger.querySelector(".trigger-label").textContent = selected.length ? "Изменить выбор" : "Добавить параметры";
+        trigger.querySelector(".trigger-count").textContent = selected.length + " / " + category.max;
+
+        const tags = card.querySelector(".selected-tags");
+        tags.replaceChildren();
+        selected.forEach(function (value) {
+          const option = category.options.find(function (item) { return item[1] === value; });
+          if (!option) return;
+          const tag = element("div", "tag");
+          tag.appendChild(element("span", "", option[0]));
+          const remove = element("button", "", "×");
+          remove.type = "button";
+          remove.title = "Удалить тег";
+          remove.setAttribute("aria-label", "Удалить " + option[0]);
+          remove.dataset.action = "remove-tag";
+          remove.dataset.categoryId = categoryId;
+          remove.dataset.value = value;
+          tag.appendChild(remove);
+          tags.appendChild(tag);
+        });
+
+        card.querySelectorAll(".option-checkbox").forEach(function (checkbox) {
+          checkbox.checked = selected.includes(checkbox.value);
+          checkbox.disabled = selected.length >= category.max && !checkbox.checked;
+        });
+      }
+
+      function updatePrompts() {
+        const tags = [];
+        PROMPT_DATA.categories.forEach(function (category) {
+          (state[category.id] || []).forEach(function (value) {
+            if (value && !tags.includes(value)) tags.push(value);
+          });
+        });
+        const custom = extraTags.value.trim();
+        if (custom) tags.push(custom);
+        positiveOutput.value = tags.join(", ");
+        positiveCount.textContent = tags.length + " тегов";
+        const chosen = PROMPT_DATA.categories.reduce(function (sum, category) {
+          return sum + (state[category.id] || []).length;
+        }, 0);
+        selectedCount.textContent = "Выбрано параметров: " + chosen;
+      }
+
+      function closeDropdowns(except) {
+        document.querySelectorAll(".dropdown-panel.open").forEach(function (panel) {
+          if (panel !== except) {
+            panel.classList.remove("open");
+            const trigger = panel.parentElement.querySelector(".dropdown-trigger");
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+
+      document.addEventListener("click", function (event) {
+        const trigger = event.target.closest(".dropdown-trigger");
+        if (trigger) {
+          const panel = trigger.parentElement.querySelector(".dropdown-panel");
+          const willOpen = !panel.classList.contains("open");
+          closeDropdowns(panel);
+          panel.classList.toggle("open", willOpen);
+          trigger.setAttribute("aria-expanded", String(willOpen));
+          if (willOpen) panel.querySelector(".search").focus();
+          event.stopPropagation();
+          return;
+        }
+
+        const removeButton = event.target.closest('[data-action="remove-tag"]');
+        if (removeButton) {
+          const categoryId = removeButton.dataset.categoryId;
+          const value = removeButton.dataset.value;
+          state[categoryId] = state[categoryId].filter(function (item) { return item !== value; });
+          updateCategoryUI(categoryId);
+          updatePrompts();
+          return;
+        }
+
+        if (!event.target.closest(".dropdown-panel")) closeDropdowns(null);
+      });
+
+      document.addEventListener("change", function (event) {
+        const checkbox = event.target.closest(".option-checkbox");
+        if (!checkbox) return;
+        const categoryId = checkbox.dataset.categoryId;
+        const category = categoryById[categoryId];
+        const selected = state[categoryId];
+        if (checkbox.checked) {
+          if (!selected.includes(checkbox.value)) selected.push(checkbox.value);
+          while (selected.length > category.max) selected.shift();
+        } else {
+          state[categoryId] = selected.filter(function (value) { return value !== checkbox.value; });
+        }
+        updateCategoryUI(categoryId);
+        updatePrompts();
+      });
+
+      document.addEventListener("input", function (event) {
+        if (event.target.matches(".search")) {
+          const query = event.target.value.trim().toLowerCase();
+          const list = event.target.parentElement.querySelector(".option-list");
+          let visible = 0;
+          list.querySelectorAll(".option").forEach(function (option) {
+            const match = option.dataset.searchText.includes(query);
+            option.classList.toggle("hidden", !match);
+            if (match) visible++;
+          });
+          let empty = list.querySelector(".empty-options");
+          if (!visible && !empty) {
+            empty = element("div", "empty-options", "Ничего не найдено");
+            list.appendChild(empty);
+          } else if (visible && empty) empty.remove();
+        }
+      });
+
+      extraTags.addEventListener("input", updatePrompts);
+
+      function setRandom(ids, amountMode) {
+        ids.forEach(function (id) {
+          const category = categoryById[id];
+          if (!category || !category.options.length) return;
+          const options = category.options.slice();
+          const picked = [];
+          const maxCount = Math.min(category.max, options.length);
+          let amount = 1;
+          if (amountMode === "all" && maxCount > 1 && Math.random() > 0.62) amount = 2;
+          amount = Math.min(amount, maxCount);
+          while (picked.length < amount && options.length) {
+            const index = Math.floor(Math.random() * options.length);
+            picked.push(options.splice(index, 1)[0][1]);
+          }
+          state[id] = picked;
+          updateCategoryUI(id);
+        });
+        updatePrompts();
+      }
+
+      document.getElementById("randomPersonBtn").addEventListener("click", function () {
+        const ids = PROMPT_DATA.categories.filter(function (category) {
+          return ["identity", "appearance", "pose", "wardrobe"].includes(category.group);
+        }).map(function (category) { return category.id; });
+        setRandom(ids, "all");
+      });
+
+      document.getElementById("randomAllBtn").addEventListener("click", function () {
+        setRandom(PROMPT_DATA.categories.map(function (category) { return category.id; }), "all");
+      });
+
+      document.getElementById("defaultsBtn").addEventListener("click", function () {
+        PROMPT_DATA.categories.forEach(function (category) {
+          state[category.id] = (PROMPT_DATA.defaults[category.id] || []).slice();
+          updateCategoryUI(category.id);
+        });
+        extraTags.value = "";
+        negativeOutput.value = PROMPT_DATA.negative;
+        updatePrompts();
+        showStatus("Настройки по умолчанию восстановлены.");
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", function () {
+        PROMPT_DATA.categories.forEach(function (category) {
+          state[category.id] = [];
+          updateCategoryUI(category.id);
+        });
+        extraTags.value = "";
+        updatePrompts();
+        showStatus("Все параметры очищены.");
+      });
+
+      document.getElementById("negativeResetBtn").addEventListener("click", function () {
+        negativeOutput.value = PROMPT_DATA.negative;
+        showStatus("Стандартный negative prompt восстановлен.");
+      });
+
+      async function copyText(text) {
+        if (!text.trim()) {
+          showStatus("Нечего копировать: поле пустое.", true);
+          return;
+        }
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const temp = element("textarea");
+            temp.value = text;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            const copied = document.execCommand("copy");
+            temp.remove();
+            if (!copied) throw new Error("Copy command failed");
+          }
+          showStatus("Промпт скопирован.");
+        } catch (error) {
+          showStatus("Не удалось скопировать. Выделите текст вручную.", true);
+        }
+      }
+
+      function showStatus(message, isError) {
+        copyStatus.textContent = message;
+        copyStatus.style.color = isError ? "var(--danger)" : "var(--green)";
+      }
+
+      document.getElementById("copyPositiveBtn").addEventListener("click", function () {
+        copyText(positiveOutput.value);
+      });
+      document.getElementById("copyNegativeBtn").addEventListener("click", function () {
+        copyText(negativeOutput.value);
+      });
+      document.getElementById("copyBothBtn").addEventListener("click", function () {
+        copyText("Positive prompt:\n" + positiveOutput.value + "\n\nNegative prompt:\n" + negativeOutput.value);
+      });
+    })();
+  </script>
+</body>
+</html>
